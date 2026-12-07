@@ -539,6 +539,18 @@
     .benefit-icon svg { width: 20px; height: 20px; }
     .benefit-metric strong { font-size: clamp(20px, 3vw, 32px); line-height: 1.15; color: #384ac5; overflow-wrap: anywhere; max-width: 100%; }
     .benefit-metric small { font-size: 13px; font-weight: 600; }
+    #benefit_results table { table-layout: fixed; min-width: 0; }
+    #benefit_results table :is(th, td) { vertical-align: middle; overflow-wrap: anywhere; }
+    #benefit_results tbody th { text-transform: none; letter-spacing: normal; }
+    #benefit_results tbody td { font-variant-numeric: tabular-nums; }
+    @media print {
+      #benefit_results table thead th { padding: 8px 10px !important; }
+      #benefit_results table tbody th { padding: 8px 10px; font-size: 12px; }
+    }
+    @media screen and (max-width: 600px) {
+      #benefit_results table :is(th, td) { padding: 10px 5px; font-size: 12px; }
+      #benefit_results thead th { font-size: 10px; }
+    }
     #benefit_results thead th:last-child {
       background: #384ac5;
       color: #fff;
