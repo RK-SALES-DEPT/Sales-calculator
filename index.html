@@ -531,6 +531,35 @@
         padding-top: 12px !important;
       }
     }
+    .benefit-overview { background: #f5f7fb; padding: clamp(14px, 3vw, 28px); border-radius: 20px; margin-bottom: 20px; break-inside: avoid; }
+    #benefit_verdict { margin: 0 0 18px; font-size: clamp(20px, 3vw, 30px); line-height: 1.18; letter-spacing: -.025em; }
+    .benefit-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .benefit-metric { background: white; border-radius: 16px; padding: 22px 10px 18px; display: grid; gap: 12px; justify-items: center; align-content: start; text-align: center; }
+    .benefit-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #f1f3ff; color: #4859dc; }
+    .benefit-icon svg { width: 20px; height: 20px; }
+    .benefit-metric strong { font-size: clamp(20px, 3vw, 32px); line-height: 1.15; color: #384ac5; overflow-wrap: anywhere; max-width: 100%; }
+    .benefit-metric small { font-size: 13px; font-weight: 600; }
+    #benefit_results thead th:last-child {
+      background: #384ac5;
+      color: #fff;
+      border-radius: 8px 8px 0 0;
+    }
+    #benefit_results tbody td:last-child {
+      background: #f0f2ff;
+      color: #283897;
+      font-weight: 600;
+    }
+    .benefit-how { font-size: 16px; }
+    @media screen and (max-width: 600px) {
+      .benefit-metrics { grid-template-columns: 1fr; gap: 8px; }
+      .benefit-metric { grid-template-columns: 40px 1fr; text-align: left; justify-items: start; align-items: center; gap: 3px 14px; padding: 12px; }
+      .benefit-icon { grid-row: span 2; }
+    }
+    @media print { .benefit-overview { padding: 12px; } .benefit-metric { padding: 10px; gap: 6px; } }
+    .benefit-method { color: var(--rk-text-muted); font-size: 14px; line-height: 1.5; }
+    #benefit_summary { line-height: 1.6; }
+    @media (max-width: 380px) { .switcher button { padding-inline: 8px; } }
+    @media print { #benefit_results.is-stale, #benefit_results.is-hidden { display: none !important; } }
   </style>
 </head>
 <body>
@@ -551,6 +580,7 @@
       <div class="switcher" role="tablist" aria-label="Выбор калькулятора">
         <button type="button" class="active" data-target="bnplCalc" id="tabBnpl">BNPL</button>
         <button type="button" data-target="convCalc" id="tabConv">Конверсия</button>
+        <button type="button" data-target="benefitCalc" id="tabBenefit">Выгода</button>
       </div>
     </div>
 
@@ -688,6 +718,60 @@
         </div>
       </div>
     </section>
+    <section class="calculator" id="benefitCalc">
+      <div class="stack">
+        <div class="card">
+          <h2 class="card-title">Показатели за месяц</h2>
+          <div class="grid-2">
+            <div class="field"><label for="benefit_turnover">Оборот по успешным платежам, ₽</label><input id="benefit_turnover" type="text" inputmode="decimal" value="50000"></div>
+            <div class="field"><label for="benefit_average">Средний чек, ₽</label><input id="benefit_average" type="text" inputmode="decimal" value="500"></div>
+            <div class="field"><label for="benefit_ourFee">Комиссия сервиса Robokassa, %</label><input id="benefit_ourFee" type="text" inputmode="decimal" value="3,3"></div>
+            <div class="field"><label for="benefit_otherFee">Комиссия другого сервиса, %</label><input id="benefit_otherFee" type="text" inputmode="decimal" placeholder="Например, 3"></div>
+          </div>
+        </div>
+        <div class="actions no-print">
+          <button class="btn btn-primary" id="benefit_calcBtn" type="button">Рассчитать выгоду</button>
+          <div class="state-note" id="benefit_note">Данные изменены. Нажмите «Пересчитать», чтобы обновить отчёт.</div>
+        </div>
+        <div class="card results is-hidden" id="benefit_results" aria-live="polite">
+          <div class="benefit-overview">
+            <h2 id="benefit_verdict">Сравнение комиссий</h2>
+            <div class="benefit-metrics">
+              <div class="benefit-metric">
+                <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/></svg></span>
+                <strong id="benefit_month"></strong><small id="benefit_monthLabel">за месяц</small>
+              </div>
+              <div class="benefit-metric">
+                <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-13 5h8"/></svg></span>
+                <strong id="benefit_year"></strong><small id="benefit_yearLabel">за год</small>
+              </div>
+              <div class="benefit-metric">
+                <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M5 19 19 5"/></svg></span>
+                <strong id="benefit_percent"></strong><small id="benefit_percentLabel">от комиссии другого сервиса</small>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>За месяц</th><th>Другой сервис</th><th>Robokassa</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Оборот</th><td id="benefit_otherGrossResult"></td><td id="benefit_ourGrossResult"></td></tr>
+                <tr><th scope="row">Комиссия</th><td id="benefit_otherFeeResult"></td><td id="benefit_ourFeeResult"></td></tr>
+                <tr><th scope="row">После комиссии</th><td id="benefit_otherNetResult"></td><td id="benefit_ourNetResult"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="benefit-how">Как получился результат</h3>
+          <p id="benefit_summary"></p>
+          <p class="benefit-method">Для каждого сервиса мы умножаем оборот на ставку комиссии. Разница между комиссиями показывает, сколько вы сэкономите или потратите дополнительно за месяц. Для прогноза на год берём тот же оборот и те же ставки во всех 12 месяцах.</p>
+          <div class="actions no-print">
+            <button class="btn btn-secondary" id="benefit_copyBtn" type="button" disabled>Скопировать вывод</button>
+            <span id="benefit_copyStatus" role="status"></span>
+            <button class="btn btn-secondary" id="benefit_pdfBtn" type="button" disabled>Сохранить отчёт в PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -735,7 +819,7 @@
     }
 
     function getHashFor(which) {
-      return which === 'conv' ? '#conversion' : '#bnpl';
+      return which === 'conv' ? '#conversion' : '#' + which;
     }
 
     function updateUrl(which, replace = true) {
@@ -784,6 +868,72 @@
     }
 
     const calculators = {
+      benefit: {
+        tab: document.getElementById('tabBenefit'),
+        panel: document.getElementById('benefitCalc'),
+        title: 'Выгода | Сравнение комиссий',
+        subtitle: 'Сколько останется от продаж после комиссии? Введите оборот, средний чек и ставки двух сервисов.',
+        calcBtn: document.getElementById('benefit_calcBtn'),
+        pdfBtn: document.getElementById('benefit_pdfBtn'),
+        copyBtn: document.getElementById('benefit_copyBtn'),
+        results: document.getElementById('benefit_results'),
+        note: document.getElementById('benefit_note'),
+        state: { calculated: false, stale: false },
+        inputs: ['benefit_turnover', 'benefit_average', 'benefit_otherFee', 'benefit_ourFee'].map(id => document.getElementById(id)),
+        validate() {
+          const values = {};
+          let firstInvalid;
+          for (const input of this.inputs) {
+            const name = input.id.slice('benefit_'.length);
+            const raw = input.value.trim().replace(/,/g, '.');
+            const value = Number(raw);
+            const valid = /^\d+(?:\.\d+)?$/.test(raw) && value <= Number.MAX_SAFE_INTEGER
+              && (name !== 'average' || value >= 0.01)
+              && (!name.endsWith('Fee') || value <= 100);
+            toggleError(input, !valid);
+            input.setAttribute('aria-invalid', String(!valid));
+            if (!valid && !firstInvalid) firstInvalid = input;
+            values[name] = value;
+          }
+          if (firstInvalid) {
+            firstInvalid.focus();
+            return null;
+          }
+          return values;
+        },
+        calculate({ turnover, average, otherFee, ourFee }) {
+          const payments = turnover / average;
+          const otherCost = turnover * otherFee / 100;
+          const ourCost = turnover * ourFee / 100;
+          const otherNet = turnover - otherCost;
+          const ourNet = turnover - ourCost;
+          return { turnover, average, payments, otherFee, ourFee, otherCost, ourCost, otherNet, ourNet, difference: otherCost - ourCost };
+        },
+        render(model) {
+          const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 });
+          setText('benefit_otherGrossResult', money.format(model.turnover));
+          setText('benefit_ourGrossResult', money.format(model.turnover));
+          setText('benefit_otherFeeResult', money.format(model.otherCost));
+          setText('benefit_ourFeeResult', money.format(model.ourCost));
+          setText('benefit_otherNetResult', money.format(model.otherNet));
+          setText('benefit_ourNetResult', money.format(model.ourNet));
+          setText('benefit_month', money.format(Math.abs(model.difference)));
+          setText('benefit_year', money.format(Math.abs(model.difference) * 12));
+          const difference = model.difference;
+          const verdict = difference > 0 ? 'Экономия с Robokassa' : difference < 0 ? 'Дополнительные расходы с Robokassa' : 'Расходы на комиссии одинаковы';
+          setText('benefit_verdict', verdict);
+          const relative = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 2 });
+          setText('benefit_percent', model.otherCost ? relative.format(Math.abs(difference) / model.otherCost) : '—');
+          setText('benefit_percentLabel', model.otherCost ? 'от комиссии другого сервиса' : 'Комиссия другого сервиса равна нулю');
+          const perSale = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' });
+          const rate = value => value.toLocaleString('ru-RU', { maximumFractionDigits: 12 }) + ' %';
+          const sale = `С продажи на ${money.format(model.average)} комиссия Robokassa (${rate(model.ourFee)}) составит ${perSale.format(model.average * model.ourFee / 100)}, а комиссия другого сервиса (${rate(model.otherFee)}) — ${perSale.format(model.average * model.otherFee / 100)}.`;
+          const outcome = difference === 0 ? 'расходы на комиссии одинаковы' :
+            `с Robokassa вы заплатите на ${money.format(Math.abs(difference))} ${difference > 0 ? 'меньше' : 'больше'} за месяц`;
+          setText('benefit_summary', `${sale} При обороте ${money.format(model.turnover)} в месяц (около ${formatNumber(model.payments)} продаж) ${outcome}.`);
+          setText('benefit_copyStatus', '');
+        }
+      },
       bnpl: {
         tab: document.getElementById('tabBnpl'),
         panel: document.getElementById('bnplCalc'),
@@ -973,6 +1123,7 @@
       calc.note.classList.remove('show');
       calc.calcBtn.textContent = 'Пересчитать';
       calc.pdfBtn.disabled = false;
+      if (calc.copyBtn) calc.copyBtn.disabled = false;
     }
     function markStale(calc) {
       if (!calc.state.calculated || calc.state.stale) return;
@@ -980,6 +1131,10 @@
       calc.results.classList.add('is-stale');
       calc.note.classList.add('show');
       calc.pdfBtn.disabled = true;
+      if (calc.copyBtn) {
+        calc.copyBtn.disabled = true;
+        setText('benefit_copyStatus', '');
+      }
     }
     function runCalculation(calc, scrollToResults) {
       const values = calc.validate();
@@ -1004,10 +1159,8 @@
       if (updateHistory) updateUrl(which);
     }
 
-    calculators.bnpl.tab.addEventListener('click', () => activate('bnpl'));
-    calculators.conv.tab.addEventListener('click', () => activate('conv'));
-
     Object.entries(calculators).forEach(([key, calc]) => {
+      calc.tab.addEventListener('click', () => activate(key));
       calc.inputs.forEach((input) => {
         input.addEventListener('keydown', restrictInput);
         input.addEventListener('input', () => {
@@ -1020,8 +1173,18 @@
       calc.pdfBtn.addEventListener('click', () => window.print());
     });
 
+    calculators.benefit.copyBtn.addEventListener('click', async () => {
+      const summary = document.getElementById('benefit_summary').textContent;
+      try {
+        await navigator.clipboard.writeText(summary);
+        if (!calculators.benefit.copyBtn.disabled) setText('benefit_copyStatus', 'Вывод скопирован');
+      } catch {
+        window.prompt('Скопируйте вывод для клиента', summary);
+      }
+    });
+
     applyParamsFromUrl();
-    const initialCalc = location.hash === '#conversion' ? 'conv' : 'bnpl';
+    const initialCalc = Object.keys(calculators).find(key => getHashFor(key) === location.hash) || 'bnpl';
     activate(initialCalc, { updateHistory: true });
 
     /* ══ АНАЛИТИКА — трекинг действий пользователя ══ */
